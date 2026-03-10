@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- CRM TEAM FORM — add hierarchy + target fields -->
+    <record id="crm_team_view_form_inherit_sales_target" model="ir.ui.view">
+        <field name="name">crm.team.form.inherit.sales.target</field>
+        <field name="model">crm.team</field>
+        <field name="inherit_id" ref="sale.crm_team_salesteams_view_form"/>
+        <field name="arch" type="xml">
+            <!-- Parent Team in Team Details -->
+            <field name="company_id" position="before">
+                <field name="parent_id"
+                       options="{'no_create': True}"
+                       domain="[('id', '!=', id)]"/>
+                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}"/>
+            </field>
+
+            <!-- Target section after invoiced_target -->
+            <div id="invoiced_target" position="after">
+                <label for="target_qty"/>
+                <div class="o_row">
+                    <field name="target_qty" class="oe_inline"/>
+                    <field name="target_qty_uom_id" class="oe_inline" placeholder="UoM"
+                           options="{'no_create': True}"/>
+                    <span class="flex-grow-1">/ Month</span>
+                </div>
+                <label for="total_member_target_qty"/>
+                <div class="o_row">
+                    <field name="total_member_target_qty" class="oe_inline" readonly="1"/>
+                    <field name="target_qty_uom_id" class="oe_inline" readonly="1"
+                           invisible="not target_qty_uom_id"/>
+                    <span class="flex-grow-1">/ Month (sum of member targets)</span>
+                </div>
+            </div>
+
+            <!-- Member Targets tab – shows crm.team.member records with target fields -->
+            <xpath expr="//page[@name='members_users']" position="after">
+                <page string="Member Targets" name="member_targets">
+                    <field name="crm_team_member_ids" mode="list"
+                           context="{'default_crm_team_id': id}">
+                        <list string="Member Targets" editable="bottom">
+                            <field name="user_id" string="Salesperson"
+                                   domain="[('id', 'in', parent.member_ids)]"/>
+                            <field name="target_qty" string="Target Qty"/>
+                            <field name="target_qty_uom_id" string="Target UoM"
+                                   options="{'no_create': True}"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Sub Teams" name="sub_teams">
+                    <field name="child_ids" mode="list">
+                        <list string="Sub Teams" editable="bottom">
+                            <field name="name"/>
+                            <field name="user_id" string="Team Leader"/>
+                            <field name="target_qty" string="Target Qty"/>
+                            <field name="target_qty_uom_id" string="Target UoM"/>
+                            <button type="object" name="get_formview_action" icon="fa-arrow-right" title="Open Team" class="btn-link"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- CRM TEAM LIST — add parent + target columns -->
+    <record id="crm_team_view_tree_inherit_sales_target" model="ir.ui.view">
+        <field name="name">crm.team.list.inherit.sales.target</field>
+        <field name="model">crm.team</field>
+        <field name="inherit_id" ref="sales_team.crm_team_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="company_id" position="after">
+                <field name="parent_id" optional="show" string="Parent Team"/>
+                <field name="tag_ids" optional="show" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                <field name="target_qty" optional="show" string="Target Qty"/>
+                <field name="target_qty_uom_id" optional="show" string="Target UoM"/>
+                <field name="total_member_target_qty" optional="hide" string="Member Targets Total"/>
+            </field>
+        </field>
+    </record>
+
+</odoo>

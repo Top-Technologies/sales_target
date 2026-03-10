@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Add target_qty + member_target_qty as measures in Sales Analysis pivot -->
+    <record id="view_order_product_pivot_inherit_sales_target" model="ir.ui.view">
+        <field name="name">sale.report.pivot.inherit.sales.target</field>
+        <field name="model">sale.report</field>
+        <field name="inherit_id" ref="sale.view_order_product_pivot"/>
+        <field name="arch" type="xml">
+            <!-- Replace default team_id with the new regional_team_id -->
+            <xpath expr="//field[@name='team_id']" position="attributes">
+                <attribute name="name">regional_team_id</attribute>
+            </xpath>
+            <field name="product_uom_qty" position="after">
+                <field name="target_qty" type="measure"/>
+                <field name="regional_target_qty" type="measure"/>
+                <field name="member_target_qty" type="measure"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Add target_qty + member_target_qty to Sales Analysis list view -->
+    <record id="sale_report_view_tree_inherit_sales_target" model="ir.ui.view">
+        <field name="name">sale.report.list.inherit.sales.target</field>
+        <field name="model">sale.report</field>
+        <field name="inherit_id" ref="sale.sale_report_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="price_total" position="after">
+                <field name="target_qty" optional="show" string="Team Target Qty" avg="Avg Team Target"/>
+                <field name="regional_target_qty" optional="hide" string="Regional Target Qty" avg="Avg Regional Target"/>
+                <field name="target_qty_uom_id" optional="show" string="Target UoM"/>
+                <field name="member_target_qty" optional="show" string="Member Target Qty" avg="Avg Member Target"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Add hierarchical team filter to Sales Analysis search view -->
+    <record id="view_order_product_search_inherit_sales_target" model="ir.ui.view">
+        <field name="name">sale.report.search.inherit.sales.target</field>
+        <field name="model">sale.report</field>
+        <field name="inherit_id" ref="sale.view_order_product_search"/>
+        <field name="arch" type="xml">
+            <field name="team_id" position="after">
+                <field name="team_id_hierarchical"/>
+                <field name="regional_team_id"/>
+                <field name="team_tag_ids" widget="many2many_tags"/>
+            </field>
+            <xpath expr="//filter[@name='sales_channel']" position="after">
+                <filter string="Parent / Regional Team" name="group_by_regional_team_id" context="{'group_by':'regional_team_id'}"/>
+                <filter string="Team Tags" name="group_by_team_tag_ids" context="{'group_by':'team_tag_ids'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Modify dashboard Sales Analysis button to use hierarchical filter by default -->
+    <record id="sale.action_order_report_so_salesteam" model="ir.actions.act_window">
+        <field name="context">{
+            'search_default_Sales': 1,
+            'search_default_filter_date': 1,
+            'search_default_team_id_hierarchical': active_id
+        }</field>
+    </record>
+
+</odoo>

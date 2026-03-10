@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- TEAM MEMBER LIST (inside team form) — add target qty -->
+    <record id="crm_team_member_view_tree_from_team_inherit" model="ir.ui.view">
+        <field name="name">crm.team.member.list.from.team.inherit.sales.target</field>
+        <field name="model">crm.team.member</field>
+        <field name="inherit_id" ref="sales_team.crm_team_member_view_tree_from_team"/>
+        <field name="arch" type="xml">
+            <field name="user_id" position="after">
+                <field name="target_qty" string="Target Qty"/>
+                <field name="target_qty_uom_id" string="Target UoM"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- TEAM MEMBER LIST (standalone) — add target qty -->
+    <record id="crm_team_member_view_tree_inherit" model="ir.ui.view">
+        <field name="name">crm.team.member.list.inherit.sales.target</field>
+        <field name="model">crm.team.member</field>
+        <field name="inherit_id" ref="sales_team.crm_team_member_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="user_id" position="after">
+                <field name="target_qty" optional="show" string="Target Qty"/>
+                <field name="target_qty_uom_id" optional="show" string="Target UoM"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- TEAM MEMBER FORM — add target qty fields -->
+    <record id="crm_team_member_view_form_inherit" model="ir.ui.view">
+        <field name="name">crm.team.member.form.inherit.sales.target</field>
+        <field name="model">crm.team.member</field>
+        <field name="inherit_id" ref="sales_team.crm_team_member_view_form"/>
+        <field name="arch" type="xml">
+            <group name="group_user" position="after">
+                <group string="Target" name="group_target">
+                    <field name="target_qty"/>
+                    <field name="target_qty_uom_id" options="{'no_create': True}"/>
+                </group>
+            </group>
+        </field>
+    </record>
+
+    <!-- TEAM MEMBER FORM (inside team form) — add target qty fields -->
+    <record id="crm_team_member_view_form_from_team_inherit" model="ir.ui.view">
+        <field name="name">crm.team.member.form.from.team.inherit.sales.target</field>
+        <field name="model">crm.team.member</field>
+        <field name="inherit_id" ref="sales_team.crm_team_member_view_form_from_team"/>
+        <field name="arch" type="xml">
+            <group name="group_user" position="after">
+                <group string="Target" name="group_target">
+                    <field name="target_qty"/>
+                    <field name="target_qty_uom_id" options="{'no_create': True}"/>
+                </group>
+            </group>
+        </field>
+    </record>
+
+    <!-- TEAM MEMBER KANBAN (inside team form) — show target -->
+    <record id="crm_team_member_view_kanban_from_team_inherit" model="ir.ui.view">
+        <field name="name">crm.team.member.kanban.from.team.inherit.sales.target</field>
+        <field name="model">crm.team.member</field>
+        <field name="inherit_id" ref="sales_team.crm_team_member_view_kanban_from_team"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='email']/.." position="after">
+                <div class="d-flex align-items-baseline text-break"
+                     t-if="record.target_qty.raw_value">
+                    <i class="fa fa-bullseye me-1" role="img" aria-label="Target" title="Target"/>
+                    <span>Target: <field name="target_qty"/>
+                        <field name="target_qty_uom_id"/>
+                    </span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
